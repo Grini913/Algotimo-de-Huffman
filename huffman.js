@@ -131,13 +131,17 @@ function showStatistics(text, compressed, freqMap) {
         ? text.substring(0, 77) + '...' 
         : text;
 
-    document.getElementById('originalBits').textContent = originalBits;
-    document.getElementById('huffmanBits').textContent = huffmanBits;
+    // Mostrar con operaciones visibles
+    document.getElementById('originalBits').innerHTML = `
+        ${text.length} caracteres × 8 bits = <strong>${originalBits}</strong>
+    `;
+
+    document.getElementById('huffmanBits').innerHTML = `
+        <strong>${huffmanBits}</strong> bits
+    `;
     
-    // Texto como pediste
+    // Texto de reducción
     document.getElementById('reduction').innerHTML = `
-        <strong>Bits Originales (ASCII):</strong> ${originalBits}<br>
-        <strong>Bits Huffman:</strong> ${huffmanBits}<br>
         <strong>El número de bits se ha reducido a ${compressionRatio}%</strong><br>
         <small>(${huffmanBits}/${originalBits} × 100 = ${compressionRatio}%)</small>
     `;
