@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compresor Huffman</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="container">
+    <h1>Compresor Huffman</h1>
+    
+    <div class="input-section">
+        <h2>Entrada</h2>
+        <input type="file" id="fileInput" accept=".txt">
+        <textarea id="inputText" rows="8" placeholder="Pega tu texto aquí o sube un archivo .txt"></textarea>
+        
+        <div class="buttons">
+            <button onclick="compressText()">Comprimir</button>
+            <button onclick="decompressText()">Descomprimir</button>
+        </div>
+    </div>
+
+<div id="compressionResults" class="results" style="display: none;">
+        <h2>Resultados de Compresión</h2>
+        
+        <h3>Tabla de Códigos Huffman</h3>
+        <table id="huffmanTable">
+            <thead>
+                <tr>
+                    <th>Caracter</th>
+                    <th>Frecuencia</th>
+                    <th>Código</th>
+                    <th>Longitud</th>
+                    <th>Bits Totales</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <h3>Árbol de Huffman</h3>
+        <canvas id="treeCanvas" width="900" height="550"></canvas>
+
+        <h3>Código Comprimido (Binario)</h3>
+        <pre id="compressedCode" class="compressed-binary"></pre>
+
+        <div class="stats">
+            <p><strong>Texto Original:</strong> <span id="originalPreview"></span></p>
+            <p><strong>Bits Originales (ASCII):</strong> <span id="originalBits"></span></p>
+            <p><strong>Bits Huffman:</strong> <span id="huffmanBits"></span></p>
+            <p><strong>Reducción:</strong> <span id="reduction"></span></p>
+        </div>
+    </div>
+
+    <div id="decompressionResults" class="results" style="display:none;">
+        <h2>Texto Descomprimido</h2>
+        <pre id="decompressedText"></pre>
+    </div>
+</div>
+
+<script src="huffman.js"></script>
+<script src="treeDrawer.js"></script>
+<script>
+// Variables globales
+let huffmanTree = null;
+let huffmanCodes = {};
+let compressedBinary = '';
+
+// Función principal de compresión
+async function compressText() {
+    const textArea = document.getElementById('inputText');
+    let text = textArea.value.trim();
+
+    if (!text) {
+        alert("Por favor ingresa texto o sube un archivo");
+        return;
+    }
+
+    const result = compressWithHuffman(text);
+    
+    if (!result) return;
+
+    huffmanTree = result.tree;
+    huffmanCodes = result.codes;
+    compressedBinary = result.compressed;
+
+    renderTable(result.freqMap, huffmanCodes);
+    renderTree(huffmanTree);
+    showStatistics(text, result.compressed, result.freqMap);
+
+    document.getElementById('compressionResults').style.display = 'block';
+    document.getElementById('decompressionResults').style.display = 'none';
+}
+
+// Descompresión
+function decompressText() {
+    if (!compressedBinary || !huffmanTree) {
+        alert("Primero debes comprimir un texto");
+        return;
+    }
+
+    const decompressed = decompressWithHuffman(compressedBinary, huffmanTree);
+    document.getElementById('decompressedText').textContent = decompressed;
+    document.getElementById('decompressionResults').style.display = 'block';
+}
+
+// Manejo de archivo
+document.getElementById('fileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+        document.getElementById('inputText').value = event.target.result;
+    };
+    reader.readAsText(file);
+});
+</script>
+</body>
+</html>
